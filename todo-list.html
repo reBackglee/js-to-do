@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yapılacaklar Listesi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --bg-card: #242424;
+            --accent: #ff6b35;
+            --accent-light: #ff8c5a;
+            --text-primary: #f5f5f5;
+            --text-secondary: #a0a0a0;
+            --success: #4ecdc4;
+            --danger: #ff6b6b;
+            --border: #333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            color: var(--text-primary);
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(255, 107, 53, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(78, 205, 196, 0.05) 0%, transparent 50%);
+        }
+
+        .container-main {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-light));
+            border-radius: 2px;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Input Section */
+        .input-section {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+        }
+
+        .input-wrapper input {
+            flex: 1;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 20px;
+            font-size: 1rem;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.15);
+        }
+
+        .input-wrapper input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            border: none;
+            border-radius: 12px;
+            padding: 16px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn-add:active {
+            transform: translateY(0);
+        }
+
+        /* Stats */
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 0 5px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .stat-item .count {
+            background: var(--bg-card);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Todo List */
+        .todo-list {
+            list-style: none;
+        }
+
+        .todo-item {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .todo-item:hover {
+            border-color: rgba(255, 107, 53, 0.3);
+            transform: translateX(5px);
+        }
+
+        .todo-item.completed {
+            opacity: 0.6;
+        }
+
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+        }
+
+        /* Custom Checkbox */
+        .checkbox-wrapper {
+            position: relative;
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .checkbox-wrapper input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .checkmark {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 24px;
+            height: 24px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-wrapper input:checked + .checkmark {
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .checkmark::after {
+            content: '';
+            position: absolute;
+            display: none;
+            left: 7px;
+            top: 3px;
+            width: 6px;
+            height: 12px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        .checkbox-wrapper input:checked + .checkmark::after {
+            display: block;
+        }
+
+        .todo-text {
+            flex: 1;
+            font-size: 1rem;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+
+        .btn-delete {
+            background: transparent;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            opacity: 0;
+        }
+
+        .todo-item:hover .btn-delete {
+            opacity: 1;
+        }
+
+        .btn-delete:hover {
+            background: rgba(255, 107, 107, 0.15);
+        }
+
+        .btn-delete svg {
+            width: 18px;
+            height: 18px;
+            stroke: var(--danger);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .empty-state p {
+            font-size: 1.1rem;
+        }
+
+        /* Toast Container */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1055;
+        }
+
+        .toast {
+            background: var(--bg-card) !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 12px !important;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4) !important;
+        }
+
+        .toast-header {
+            background: transparent !important;
+            border-bottom: 1px solid var(--border) !important;
+            color: var(--text-primary) !important;
+        }
+
+        .toast-body {
+            color: var(--text-secondary) !important;
+        }
+
+        .toast.success .toast-header {
+            color: var(--success) !important;
+        }
+
+        .toast.error .toast-header {
+            color: var(--danger) !important;
+        }
+
+        .btn-close {
+            filter: invert(1);
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 2.2rem;
+            }
+
+            .input-wrapper {
+                flex-direction: column;
+            }
+
+            .btn-add {
+                width: 100%;
+            }
+
+            .btn-delete {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Toast Container -->
+    <div class="toast-container">
+        <div id="toast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+                <strong class="me-auto" id="toast-title">Bildirim</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Kapat"></button>
+            </div>
+            <div class="toast-body" id="toast-message">
+                Mesaj burada görünecek.
+            </div>
+        </div>
+    </div>
+
+    <div class="container-main">
+        <!-- Header -->
+        <header class="header">
+            <h1>Yapılacaklar</h1>
+            <p>Günlük görevlerini takip et</p>
+        </header>
+
+        <!-- Input Section -->
+        <div class="input-section">
+            <div class="input-wrapper">
+                <input type="text" id="todoInput" placeholder="Yeni görev ekle..." maxlength="150">
+                <button class="btn-add" id="addBtn">Ekle</button>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-item">
+                Toplam: <span class="count" id="totalCount">0</span>
+            </div>
+            <div class="stat-item">
+                Tamamlanan: <span class="count" id="completedCount">0</span>
+            </div>
+        </div>
+
+        <!-- Todo List -->
+        <ul class="todo-list" id="todoList">
+            <!-- Todo items will be added here -->
+        </ul>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            <p>Henüz görev eklenmedi.<br>Yeni bir görev ekleyerek başla!</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ==========================================
+        // JavaScript To Do List - Kodluyoruz Ödevi
+        // ==========================================
+
+        // DOM Elementleri
+        const todoInput = document.getElementById('todoInput');
+        const addBtn = document.getElementById('addBtn');
+        const todoList = document.getElementById('todoList');
+        const emptyState = document.getElementById('emptyState');
+        const totalCount = document.getElementById('totalCount');
+        const completedCount = document.getElementById('completedCount');
+        const toastEl = document.getElementById('toast');
+        const toastTitle = document.getElementById('toast-title');
+        const toastMessage = document.getElementById('toast-message');
+
+        // Bootstrap Toast instance
+        const toast = new bootstrap.Toast(toastEl, { delay: 3000 });
+
+        // Todos array - Local Storage'dan yükle veya boş array
+        let todos = JSON.parse(localStorage.getItem('todos')) || [];
+
+        // ==========================================
+        // TOAST BİLDİRİM FONKSİYONU
+        // ==========================================
+        function showToast(title, message, type = 'success') {
+            // Toast tipine göre class ekle/çıkar
+            toastEl.classList.remove('success', 'error');
+            toastEl.classList.add(type);
+            
+            // İçeriği güncelle
+            toastTitle.textContent = title;
+            toastMessage.textContent = message;
+            
+            // Toast'u göster
+            toast.show();
+        }
+
+        // ==========================================
+        // LOCAL STORAGE FONKSİYONLARI
+        // ==========================================
+        function saveToLocalStorage() {
+            localStorage.setItem('todos', JSON.stringify(todos));
+        }
+
+        // ==========================================
+        // ELEMENT EKLEME FONKSİYONU
+        // ==========================================
+        function addTodo() {
+            const text = todoInput.value.trim();
+
+            // Boş kontrol
+            if (text === '') {
+                showToast('Hata!', 'Lütfen bir görev yazın.', 'error');
+                todoInput.focus();
+                return;
+            }
+
+            // Sadece boşluk karakteri kontrolü
+            if (text.replace(/\s/g, '').length === 0) {
+                showToast('Hata!', 'Görev sadece boşluk karakteri içeremez.', 'error');
+                todoInput.focus();
+                return;
+            }
+
+            // Yeni todo objesi oluştur
+            const newTodo = {
+                id: Date.now(),
+                text: text,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+
+            // Array'e ekle
+            todos.unshift(newTodo);
+
+            // Local Storage'a kaydet
+            saveToLocalStorage();
+
+            // UI'ı güncelle
+            renderTodos();
+
+            // Input'u temizle
+            todoInput.value = '';
+            todoInput.focus();
+
+            // Başarı bildirimi
+            showToast('Başarılı!', 'Görev listeye eklendi.', 'success');
+        }
+
+        // ==========================================
+        // ELEMENT SİLME FONKSİYONU
+        // ==========================================
+        function deleteTodo(id) {
+            // Array'den kaldır
+            todos = todos.filter(todo => todo.id !== id);
+
+            // Local Storage'a kaydet
+            saveToLocalStorage();
+
+            // UI'ı güncelle
+            renderTodos();
+
+            // Bildirim
+            showToast('Silindi!', 'Görev listeden kaldırıldı.', 'error');
+        }
+
+        // ==========================================
+        // YAPILDI İŞARETLEME FONKSİYONU
+        // ==========================================
+        function toggleComplete(id) {
+            // Todo'yu bul ve completed durumunu değiştir
+            const todo = todos.find(todo => todo.id === id);
+            if (todo) {
+                todo.completed = !todo.completed;
+
+                // Local Storage'a kaydet
+                saveToLocalStorage();
+
+                // UI'ı güncelle
+                renderTodos();
+
+                // Bildirim
+                if (todo.completed) {
+                    showToast('Tebrikler!', 'Görev tamamlandı olarak işaretlendi.', 'success');
+                }
+            }
+        }
+
+        // ==========================================
+        // TODO LİSTESİNİ RENDER ETME
+        // ==========================================
+        function renderTodos() {
+            // Listeyi temizle
+            todoList.innerHTML = '';
+
+            // Empty state kontrolü
+            if (todos.length === 0) {
+                emptyState.style.display = 'block';
+            } else {
+                emptyState.style.display = 'none';
+
+                // Her todo için element oluştur
+                todos.forEach(todo => {
+                    const li = document.createElement('li');
+                    li.className = `todo-item ${todo.completed ? 'completed' : ''}`;
+                    li.innerHTML = `
+                        <label class="checkbox-wrapper">
+                            <input type="checkbox" ${todo.completed ? 'checked' : ''} onchange="toggleComplete(${todo.id})">
+                            <span class="checkmark"></span>
+                        </label>
+                        <span class="todo-text">${escapeHtml(todo.text)}</span>
+                        <button class="btn-delete" onclick="deleteTodo(${todo.id})" title="Sil">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                        </button>
+                    `;
+                    todoList.appendChild(li);
+                });
+            }
+
+            // İstatistikleri güncelle
+            updateStats();
+        }
+
+        // ==========================================
+        // XSS KORUMASI İÇİN HTML ESCAPE
+        // ==========================================
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ==========================================
+        // İSTATİSTİKLERİ GÜNCELLE
+        // ==========================================
+        function updateStats() {
+            totalCount.textContent = todos.length;
+            completedCount.textContent = todos.filter(todo => todo.completed).length;
+        }
+
+        // ==========================================
+        // EVENT LISTENERS
+        // ==========================================
+
+        // Ekle butonuna tıklama
+        addBtn.addEventListener('click', addTodo);
+
+        // Enter tuşuna basma
+        todoInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTodo();
+            }
+        });
+
+        // ==========================================
+        // SAYFA YÜKLENDİĞİNDE
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Local Storage'dan todos'ları yükle ve render et
+            renderTodos();
+        });
+    </script>
+</body>
+</html>
